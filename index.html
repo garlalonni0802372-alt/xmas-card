@@ -1961,8 +1961,6 @@ body.zen-on #snowTools{top:calc(74px + env(safe-area-inset-top))}
 
   .view-loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10000;background:rgba(3,16,18,.94);color:#b6f1df;font-size:15px;letter-spacing:.08em}
   .view-error{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10001;background:rgba(3,16,18,.96);color:#ffe7b8;font-size:15px;padding:28px;text-align:center;line-height:1.7}
-  .make-own{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9998;padding:11px 22px;border-radius:999px;font-size:13px;letter-spacing:.06em;text-decoration:none;color:#e8fff8;background:rgba(6,27,28,.74);border:1px solid rgba(142,231,210,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 8px 26px rgba(0,0,0,.35)}
-  .make-own:hover{border-color:rgba(255,231,184,.7);color:#fff8e6}
 </style><div id="__JTKJ_IFRAME_MONITOR_EXTENSION_FLAG__" style="position: absolute; top: -9999px; left: -9999px; width: 0px; height: 0px; opacity: 0; visibility: hidden; pointer-events: none; z-index: -9999;"></div></head>
 <body class="show-on">
 <!-- 高定贺卡角标（开场秀与展示层期间自动隐去） -->
@@ -3368,11 +3366,6 @@ var QRCodeLocal = (() => {
     window.applyPure(active)
     window.XmasAtelier.setTheme(active.theme||'emerald')
     document.getElementById('showBtn').click()
-    const a=document.createElement('a')
-    a.href=location.pathname
-    a.className='make-own'
-    a.textContent='我也做一张 →'
-    document.body.appendChild(a)
    }catch(e){
     tip.remove()
     const err=document.createElement('div')
