@@ -1906,8 +1906,8 @@
 #snowEdit .foot{position:sticky;bottom:0;padding:13px 20px;background:#0a201f;border-top:1px solid #ffdc9829}
 #snowEdit #snSave{background:#f6dba6;color:#152e2a;font-weight:bold;flex:1}
 #snPics{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}
-#snPics .pic-item{width:112px;display:flex;flex-direction:column;gap:5px}
-#snPics button{padding:0;width:112px;height:78px;position:relative;border-radius:10px}
+#snPics .pic-item{width:124px;display:flex;flex-direction:column;gap:5px}
+#snPics button{padding:0;width:124px;height:86px;position:relative;border-radius:10px}
 #snPics img{width:100%;height:100%;border-radius:10px;object-fit:cover}
 #snPics button:after{content:'×';position:absolute;top:-4px;right:-4px;border-radius:50%;background:#081616;color:white;line-height:18px;width:18px}
 #snPics .pic-idx{font:9px monospace;color:#8fb9ae;letter-spacing:.08em}
@@ -3239,8 +3239,8 @@ var QRCodeLocal = (() => {
    draft.photos.forEach((p,i)=>{
      const item=document.createElement('div');item.className='pic-item';
      const b=document.createElement('button'),im=new Image();im.src=p;im.alt='删除照片 '+(i+1);b.append(im);b.onclick=()=>{draft.photos.splice(i,1);draft.captions.splice(i,1);render()};
-     const idx=document.createElement('span');idx.className='pic-idx';idx.textContent=('0'+(i+1)).slice(-2)+' 这张写给 TA 的话';
-     const ta=document.createElement('textarea');ta.className='pic-cap';ta.rows=2;ta.maxLength=80;ta.placeholder='可以单独写一句，留空就用统一祝福';ta.value=draft.captions[i]||'';
+     const idx=document.createElement('span');idx.className='pic-idx';idx.textContent='照片 '+('0'+(i+1)).slice(-2);
+     const ta=document.createElement('textarea');ta.className='pic-cap';ta.rows=3;ta.maxLength=80;ta.placeholder='这张的祝福语';ta.value=draft.captions[i]||'';
      ta.oninput=()=>{draft.captions[i]=ta.value};
      item.append(b,idx,ta);$('Pics').append(item)
    });
