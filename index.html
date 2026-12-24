@@ -3275,7 +3275,7 @@ var QRCodeLocal = (() => {
  }
  function display(id){
   const link=location.origin+location.pathname+'?c='+id
-  $('Body').hidden=true;$('Result').hidden=false;$('Link').value=link;$('Preview').href=link;panel.scrollTop=0
+  $('Body').hidden=true;$('Result').hidden=false;$('Link').value=link;$('Preview').href=link;$('Msg').textContent='';panel.scrollTop=0
   $('Info').textContent='好友无需登录，只能查看。可在分享记录里撤销。'
   const qr=new QRCodeLocal(-1,0);qr.addData(link);qr.make()
   const n=qr.getModuleCount(),cv=document.createElement('canvas'),g=cv.getContext('2d')
