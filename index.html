@@ -3199,7 +3199,7 @@ var QRCodeLocal = (() => {
 (function(){
  const $=id=>document.getElementById('sn'+id);
  const panel=document.getElementById('snowEdit'),tools=document.getElementById('snowTools');
- const defaults={to:'',author:'',text:'',photos:[],music:'',name:'',volume:45,theme:"emerald"};
+ const defaults={to:'',author:'',text:'',photos:[],music:'bells.wav',name:'冬夜星愿 · 八音盒',volume:45,theme:"emerald"};
  let active=window.XmasData=Object.assign({},defaults,JSON.parse($('Gift').textContent));
  $('Gift').textContent='{}';
  let resumeEdit=false,draft,busy=false,meter=false,last=0,frames=0;
@@ -3207,7 +3207,20 @@ var QRCodeLocal = (() => {
  music.loop=true;
  function refresh(){ $('Play').hidden=!active.music;$('Play').textContent=music.paused?'♫ 音乐':'Ⅱ 暂停';$('Play').setAttribute('aria-label',music.paused?'播放音乐':'暂停音乐');$('Play').title=music.paused?'播放音乐':'暂停音乐';$('Listen').textContent=sample.paused?'试听':'暂停' }
  for(const audio of [music,sample]){audio.onplay=audio.onpause=audio.onended=refresh}
- function start(audio){audio.play().catch(()=>{if(audio.src&&audio.error)alert('无法播放，请换用 MP3 音频。')})}
+ function start(audio){
+   var p=audio.play()
+   if(!p||!p.catch)return
+   p.catch(function(){
+     if(audio.src&&audio.error){alert('音频无法播放，请换用 MP3 格式。');return}
+     var resume=function(){
+       document.removeEventListener('pointerdown',resume)
+       document.removeEventListener('keydown',resume)
+       audio.play().catch(function(){})
+     }
+     document.addEventListener('pointerdown',resume)
+     document.addEventListener('keydown',resume)
+   })
+ }
  function mount(){music.pause();music.removeAttribute('src');if(active.music)music.src=active.music;music.volume=active.volume/100;refresh()}
  mount();
  $('Play').onclick=()=>music.paused?start(music):music.pause();
@@ -3362,6 +3375,7 @@ var QRCodeLocal = (() => {
     tip.remove()
     if(tools)tools.style.display='none'
     active=window.XmasData=Object.assign({},defaults,d)
+    if(!active.music)active.music='bells.wav'
     mount()
     window.applyPure(active)
     window.XmasAtelier.setTheme(active.theme||'emerald')
