@@ -1905,10 +1905,14 @@
 #snowEdit small,#snowEdit #snSong{display:block;color:#afc7be;font-size:12px;overflow-wrap:anywhere;margin:5px 0 12px}
 #snowEdit .foot{position:sticky;bottom:0;padding:13px 20px;background:#0a201f;border-top:1px solid #ffdc9829}
 #snowEdit #snSave{background:#f6dba6;color:#152e2a;font-weight:bold;flex:1}
-#snPics{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
-#snPics button{padding:0;width:54px;height:54px;position:relative;border-radius:10px}
+#snPics{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}
+#snPics .pic-item{width:112px;display:flex;flex-direction:column;gap:5px}
+#snPics button{padding:0;width:112px;height:78px;position:relative;border-radius:10px}
 #snPics img{width:100%;height:100%;border-radius:10px;object-fit:cover}
 #snPics button:after{content:'×';position:absolute;top:-4px;right:-4px;border-radius:50%;background:#081616;color:white;line-height:18px;width:18px}
+#snPics .pic-idx{font:9px monospace;color:#8fb9ae;letter-spacing:.08em}
+#snPics .pic-cap{width:100%;box-sizing:border-box;resize:none;border-radius:8px;border:1px solid #ffdc9840;background:#04191b;color:#efdec1;font:11px/1.35 system-ui,sans-serif;padding:5px 6px;outline:none}
+#snPics .pic-cap:focus{border-color:#f6dba6}
 #snRate{font:10px monospace;color:#efdec1;background:#04191bee;padding:5px}
 
 #snowEdit .foot button{flex:1;padding:10px 4px;font-size:14px}
@@ -2193,7 +2197,7 @@ body.zen-on #snowTools{top:calc(74px + env(safe-area-inset-top))}
 <label>贺卡祝福语<textarea rows="3" maxlength="160" id="snText" placeholder="愿你所盼，皆有回响。"></textarea></label>
 <div class="row"><span>照片圆球 · <span id="snCount">0</span> / 12</span><button id="snAdd">＋ 添加照片</button></div>
 <input hidden="" type="file" multiple="" id="snFiles" accept="image/*" style="display:none">
-<small>点击缩略图可删除。留空时保留原版 6 颗剪影球。</small>
+<small>点击缩略图可删除；每张照片下面能单独写一句祝福，留空就用上面统一的文案。不加照片时保留原版 6 颗剪影球。</small>
 <div id="snPics"></div>
 <div class="row"><span>背景音乐</span><button id="snBells">八音盒</button><button id="snChoose">上传音乐</button></div>
 <input hidden="" id="snFile" type="file" accept="audio/mpeg,audio/mp4,audio/wav,.m4a,.mp3,.wav" style="display:none">
@@ -3199,7 +3203,7 @@ var QRCodeLocal = (() => {
 (function(){
  const $=id=>document.getElementById('sn'+id);
  const panel=document.getElementById('snowEdit'),tools=document.getElementById('snowTools');
- const defaults={to:'',author:'',text:'',photos:[],music:'bells.wav',name:'冬夜星愿 · 八音盒',volume:45,theme:"emerald"};
+ const defaults={to:'',author:'',text:'',photos:[],captions:[],music:'bells.wav',name:'冬夜星愿 · 八音盒',volume:45,theme:"emerald"};
  let active=window.XmasData=Object.assign({},defaults,JSON.parse($('Gift').textContent));
  $('Gift').textContent='{}';
  let resumeEdit=false,draft,busy=false,meter=false,last=0,frames=0;
@@ -3231,13 +3235,21 @@ var QRCodeLocal = (() => {
  for(const host of [panel,tools])for(const evt of ['pointerdown','pointermove','pointerup','click','touchstart','touchmove','touchend','keydown'])host.addEventListener(evt,e=>e.stopPropagation());
  function render(){
    $('Count').textContent=draft.photos.length;$('Pics').replaceChildren();
-   draft.photos.forEach((p,i)=>{const b=document.createElement('button'),im=new Image();im.src=p;im.alt='删除照片 '+(i+1);b.append(im);b.onclick=()=>{draft.photos.splice(i,1);render()};$('Pics').append(b)});
+   if(!Array.isArray(draft.captions))draft.captions=[];
+   draft.photos.forEach((p,i)=>{
+     const item=document.createElement('div');item.className='pic-item';
+     const b=document.createElement('button'),im=new Image();im.src=p;im.alt='删除照片 '+(i+1);b.append(im);b.onclick=()=>{draft.photos.splice(i,1);draft.captions.splice(i,1);render()};
+     const idx=document.createElement('span');idx.className='pic-idx';idx.textContent=('0'+(i+1)).slice(-2)+' 这张写给 TA 的话';
+     const ta=document.createElement('textarea');ta.className='pic-cap';ta.rows=2;ta.maxLength=80;ta.placeholder='可以单独写一句，留空就用统一祝福';ta.value=draft.captions[i]||'';
+     ta.oninput=()=>{draft.captions[i]=ta.value};
+     item.append(b,idx,ta);$('Pics').append(item)
+   });
    $('Song').textContent=draft.name||'未添加 · 推荐 MP3，最大 25 MB';$('Controls').hidden=!draft.music;$('Vol').value=draft.volume;
    $('Meter').textContent=meter?'隐藏帧率':'显示帧率';refresh()
  }
  $('Meter').onclick=()=>{meter=!meter;$('Rate').hidden=!meter;last=frames=0;render()};
  window.snowFrame=(t,w,h)=>{if(!meter)return;if(!last)last=t;else frames++;if(t-last>950){$('Rate').textContent=w+'×'+h+' · '+Math.round(frames*1000/(t-last))+' FPS';last=t;frames=0}};
- $('Open').onclick=()=>{if(!ready)return;resumeEdit=!music.paused;music.pause();draft={...active,photos:active.photos.slice()};$('To').value=draft.to;$('By').value=draft.author;$('Text').value=draft.text;$('Msg').textContent='';render();window.snowEditing=true;$('Theme').value=active.theme||"emerald";showBody();if(!panel.open)panel.showModal();panel.scrollTop=0};
+ $('Open').onclick=()=>{if(!ready)return;resumeEdit=!music.paused;music.pause();draft={...active,photos:active.photos.slice(),captions:(active.captions||[]).slice()};$('To').value=draft.to;$('By').value=draft.author;$('Text').value=draft.text;$('Msg').textContent='';render();window.snowEditing=true;$('Theme').value=active.theme||"emerald";showBody();if(!panel.open)panel.showModal();panel.scrollTop=0};
  panel.oncancel=e=>{if(busy)e.preventDefault()};panel.onclose=()=>{window.snowEditing=false;window.dispatchEvent(new Event('snowResume'));if(resumeEdit)start(music);resumeEdit=false;sample.pause();sample.removeAttribute('src')};$('Close').onclick=()=>panel.close();
  
  async function photo(f){
@@ -3248,7 +3260,8 @@ var QRCodeLocal = (() => {
  $('Add').onclick=()=>$('Files').click();$('Choose').onclick=()=>$('File').click();
  $('Files').onchange=async e=>{
    const files=Array.from(e.target.files);e.target.value='';lock(true);let errors=0;
-   for(const f of files){if(draft.photos.length>=12){errors++;continue}$('Msg').textContent='正在处理照片…';try{draft.photos.push(await photo(f))}catch(err){errors++}}
+   if(!Array.isArray(draft.captions))draft.captions=[];
+   for(const f of files){if(draft.photos.length>=12){errors++;continue}$('Msg').textContent='正在处理照片…';try{draft.photos.push(await photo(f));draft.captions.push('')}catch(err){errors++}}
    $('Msg').textContent=errors?'已跳过 '+errors+' 张超出数量或无法解码的照片。':'';render();lock(false)
  };
  $('Bells').onclick=()=>{sample.pause();draft.music='bells.wav';draft.name='冬夜星愿 · 八音盒';sample.src=draft.music;render()};
@@ -3331,7 +3344,7 @@ var QRCodeLocal = (() => {
   lock(true);sample.pause()
   try{
    $('Msg').textContent='正在生成分享链接…'
-   const payload={to:d.to,author:d.author,text:d.text,theme:d.theme,volume:d.volume,photos:d.photos,music:d.music==='bells.wav'?'bells.wav':''}
+   const payload={to:d.to,author:d.author,text:d.text,theme:d.theme,volume:d.volume,photos:d.photos,captions:(d.captions||[]).map(x=>x||''),music:d.music==='bells.wav'?'bells.wav':''}
    const json=JSON.stringify(payload)
    if(json.length>1750000)throw Error('贺卡内容偏大，请删掉几张照片再试（建议 8 张以内）')
    const r=await sql('select public.create_card($1::jsonb,$2::text) as id',[json,ownerToken()])
@@ -3450,7 +3463,8 @@ var QRCodeLocal = (() => {
     CARD_BASE.sign='--'+CARD_BASE.signName;
     CARD_BASE.lines=d.text?d.text.split(/\r?\n/):[];
     PHOTO_SRC=d.photos||[];
-    pendingCard=!!d.text||!!d.to||!!d.author||!!d.photos.length;
+    CARDS=PHOTO_SRC.map(function(_,i){var t=String(((d.captions||[])[i])||'').trim();return t?{lines:t.split(/\r?\n/)}:null});
+    pendingCard=!!d.text||!!d.to||!!d.author||!!PHOTO_SRC.length;
     function rename(id,text){
       var el=document.getElementById(id);
       el.setAttribute('data-name',text);el.setAttribute('aria-label',text);
