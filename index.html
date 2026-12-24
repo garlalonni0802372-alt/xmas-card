@@ -1958,6 +1958,11 @@ body.zen-on #snowTools{top:calc(74px + env(safe-area-inset-top))}
 #snGate #snEnter{padding:9px 20px;background:#f6dba6;color:#152e2a;font-weight:600}
 #snGate small{margin:15px 0 2px}
 
+
+  .view-loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10000;background:rgba(3,16,18,.94);color:#b6f1df;font-size:15px;letter-spacing:.08em}
+  .view-error{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10001;background:rgba(3,16,18,.96);color:#ffe7b8;font-size:15px;padding:28px;text-align:center;line-height:1.7}
+  .make-own{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9998;padding:11px 22px;border-radius:999px;font-size:13px;letter-spacing:.06em;text-decoration:none;color:#e8fff8;background:rgba(6,27,28,.74);border:1px solid rgba(142,231,210,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 8px 26px rgba(0,0,0,.35)}
+  .make-own:hover{border-color:rgba(255,231,184,.7);color:#fff8e6}
 </style><div id="__JTKJ_IFRAME_MONITOR_EXTENSION_FLAG__" style="position: absolute; top: -9999px; left: -9999px; width: 0px; height: 0px; opacity: 0; visibility: hidden; pointer-events: none; z-index: -9999;"></div></head>
 <body class="show-on">
 <!-- 高定贺卡角标（开场秀与展示层期间自动隐去） -->
@@ -3196,7 +3201,7 @@ var QRCodeLocal = (() => {
 (function(){
  const $=id=>document.getElementById('sn'+id);
  const panel=document.getElementById('snowEdit'),tools=document.getElementById('snowTools');
- const defaults={to:'',author:'',text:'',photos:[],music:'',name:'',volume:45};
+ const defaults={to:'',author:'',text:'',photos:[],music:'',name:'',volume:45,theme:"emerald"};
  let active=window.XmasData=Object.assign({},defaults,JSON.parse($('Gift').textContent));
  $('Gift').textContent='{}';
  let resumeEdit=false,draft,busy=false,meter=false,last=0,frames=0;
@@ -3226,7 +3231,7 @@ var QRCodeLocal = (() => {
  
  async function photo(f){
    const src=URL.createObjectURL(f);
-   try{let im=new Image();im.src=src;await im.decode();let cv=document.createElement('canvas'),k=Math.min(1,2048/Math.max(im.width,im.height));cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));let g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/webp',.93)}finally{URL.revokeObjectURL(src)}
+   try{let im=new Image();im.src=src;await im.decode();let cv=document.createElement('canvas'),k=Math.min(1,700/Math.max(im.width,im.height));cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));let g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/webp',.78)}finally{URL.revokeObjectURL(src)}
  }
  function lock(b){busy=b;for(const el of panel.querySelectorAll('button,input,textarea,select'))el.disabled=b}
  $('Add').onclick=()=>$('Files').click();$('Choose').onclick=()=>$('File').click();
@@ -3235,7 +3240,7 @@ var QRCodeLocal = (() => {
    for(const f of files){if(draft.photos.length>=12){errors++;continue}$('Msg').textContent='正在处理照片…';try{draft.photos.push(await photo(f))}catch(err){errors++}}
    $('Msg').textContent=errors?'已跳过 '+errors+' 张超出数量或无法解码的照片。':'';render();lock(false)
  };
- $('Bells').onclick=()=>{sample.pause();draft.music='/bells.mp3';draft.name='冬夜星愿 · 八音盒';sample.src=draft.music;render()};
+ $('Bells').onclick=()=>{sample.pause();draft.music='bells.wav';draft.name='冬夜星愿 · 八音盒';sample.src=draft.music;render()};
  $('File').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';if(f.size>25*1024*1024)return alert('音频需在 25 MB 以内');lock(true);sample.pause();try{const ext=f.name.split('.').pop().toLowerCase(),mime={mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav'}[ext];if(!mime||!f.size)return alert('请选择 MP3、M4A 或 WAV 格式的音乐。');draft.music=URL.createObjectURL(f.slice(0,f.size,mime));draft.name=f.name;sample.src=draft.music;render()}catch(err){alert('读取失败')}finally{lock(false)}};
  $('Vol').oninput=e=>sample.volume=(draft.volume=Number(e.target.value))/100;
  $('Listen').onclick=()=>{if(!sample.paused)return sample.pause();music.pause();if(sample.getAttribute('src')!==draft.music)sample.src=draft.music;sample.volume=draft.volume/100;start(sample)};
@@ -3243,14 +3248,33 @@ var QRCodeLocal = (() => {
  function collect(){draft.theme=$("Theme").value;draft.to=$('To').value.trim();draft.author=$('By').value.trim();draft.text=$('Text').value.trim();return draft}
  $('Save').onclick=()=>{resumeEdit=false;active=window.XmasData=collect();mount();window.snowEditing=false;panel.close();window.applyPure(active);window.XmasAtelier.setTheme(active.theme);document.getElementById('showBtn').click()};
  function showBody(){$('Body').hidden=false;$('Result').hidden=true;$('Msg').textContent='';if($('Past').open)historyList()}
- async function api(path,body){
-  const r=await fetch('/api/'+path,{method:'POST',headers:{'X-Noel':'1',...(invite?{'X-Noel-Invite':invite}:{})},referrerPolicy:'no-referrer',redirect:'error',body})
-  const j=await r.json().catch(()=>({error:'网络异常，请稍后重试'}))
-  if(!r.ok||j.error)throw Error(j.error||'操作失败，请重试')
-  return j
+ /* ===== 云端存储：Neon Postgres（只具备写入/按号读取/撤销自己三种权限） ===== */
+ var NEON_HOST='ep-autumn-violet-bia2nvqz-pooler.c-5.ap-southeast-1.aws.neon.tech';
+ var NEON_CONN='postgresql://cardanon:kR7tW2pZ9mN4vB6xQ8sL3fG5@'+NEON_HOST+'/neondb?sslmode=require';
+ var sqlBusy=false;
+ async function sql(query,params){
+  var r;
+  try{
+   r=await fetch('https://'+NEON_HOST+'/sql',{method:'POST',mode:'cors',headers:{'Neon-Connection-String':NEON_CONN},body:JSON.stringify({query:query,params:params||[]})});
+  }catch(e){throw Error('网络连接失败，请检查网络后重试')}
+  var j=await r.json().catch(function(){return {message:'服务暂时不可用，请稍后重试'}});
+  if(!r.ok||j.message)throw Error((j.message||'操作失败').indexOf('permission')>=0?'没有操作权限':'服务暂时不可用，请稍后重试');
+  return j;
+ }
+ function ownerToken(){
+  var t='';
+  try{t=localStorage.getItem('xmasOwnerV1')||''}catch(e){}
+  if(!/^[0-9a-f]{32}$/.test(t)){
+   var b=new Uint8Array(16);
+   if(window.crypto&&crypto.getRandomValues){crypto.getRandomValues(b)}
+   else{for(var i=0;i<16;i++)b[i]=Math.floor(Math.random()*256)}
+   t=Array.prototype.map.call(b,function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+   try{localStorage.setItem('xmasOwnerV1',t)}catch(e){}
+  }
+  return t;
  }
  function display(id){
-  const link=location.origin+'/c/'+id
+  const link=location.origin+location.pathname+'?c='+id
   $('Body').hidden=true;$('Result').hidden=false;$('Link').value=link;$('Preview').href=link;panel.scrollTop=0
   $('Info').textContent='好友无需登录，只能查看。可在分享记录里撤销。'
   const qr=new QRCodeLocal(-1,0);qr.addData(link);qr.make()
@@ -3269,17 +3293,20 @@ var QRCodeLocal = (() => {
  async function historyList(){
   const box=$('History');box.textContent='正在读取…'
   try{
-   let cursor='',all=[]
-   do{const j=await api('list?cursor='+encodeURIComponent(cursor));all.push(...j.items);cursor=j.cursor}while(cursor)
+   const r=await sql('select public.list_cards($1::text) as l',[ownerToken()])
+   const all=(r.rows&&r.rows[0]&&r.rows[0].l)||[]
    box.textContent=all.length?'':'还没有分享记录'
-   for(const it of all.sort((a,b)=>b.created.localeCompare(a.created))){
+   for(const it of all){
     let row=document.createElement('div');row.className='row'
     const name=document.createElement('span'),open=document.createElement('button'),del=document.createElement('button')
-    name.textContent=(decodeURIComponent(it.to||'')||'亲爱的你')+' · '+new Date(it.created).toLocaleString('zh-CN')
+    name.textContent=(it.to||'亲爱的你')+' · '+it.created_at
     open.textContent='链接';open.onclick=()=>display(it.id)
     del.textContent='撤销';del.onclick=async()=>{
      if(!confirm('确认撤销这张贺卡？原链接将失效，已保存的副本不受影响。'))return
-     try{await api('remove/'+it.id);historyList()}catch(e){alert(e.message)}
+     try{
+      const r2=await sql('select public.delete_card($1::text,$2::text) as ok',[it.id,ownerToken()])
+      if(r2.rows&&r2.rows[0]&&r2.rows[0].ok){historyList()}else{alert('撤销失败：这张贺卡不属于当前浏览器')}
+     }catch(e){alert(e.message)}
     }
     row.append(name,open,del);box.append(row)
    }
@@ -3290,23 +3317,19 @@ var QRCodeLocal = (() => {
   if(busy)return
   const d={...collect()}
   if(!d.text){$('Msg').textContent='请先写一句给好友的祝福';$('Text').focus();return}
-  lock(true);sample.pause();let key,finishing=false
+  lock(true);sample.pause()
   try{
-   $('Msg').textContent='正在准备贺卡…'
-   const {to,text,author,volume,theme}=d
-   const files=d.photos.map((x,i)=>['p'+i,x])
-   if(d.music&&d.music!=='/bells.mp3')files.push(['music',d.music])
-   key=(await api('new',JSON.stringify({to,text,author,volume,theme,n:d.photos.length,m:!!d.music&&d.music!=='/bells.mp3',bells:d.music==='/bells.mp3'}))).id
-   for(let i=0;i<files.length;i++){
-    $('Msg').textContent='正在上传素材 '+(i+1)+' / '+files.length
-    const [s,data]=files[i],file=await (await fetch(data)).blob()
-    await api('file/'+key+'/'+s,file)
-   }
-   finishing=true;$('Msg').textContent='正在生成链接…'
-   await api('finish/'+key)
-   active=window.XmasData=d;mount();display(key)
-  }catch(e){if(key&&!finishing)await api('remove/'+key).catch(()=>{});$('Msg').textContent=finishing?'请在分享记录里确认生成结果。':e.message}
-  finally{lock(false)}
+   $('Msg').textContent='正在生成分享链接…'
+   const payload={to:d.to,author:d.author,text:d.text,theme:d.theme,volume:d.volume,photos:d.photos,music:d.music==='bells.wav'?'bells.wav':''}
+   const json=JSON.stringify(payload)
+   if(json.length>1750000)throw Error('贺卡内容偏大，请删掉几张照片再试（建议 8 张以内）')
+   const r=await sql('select public.create_card($1::jsonb,$2::text) as id',[json,ownerToken()])
+   const id=r.rows&&r.rows[0]&&r.rows[0].id
+   if(!id)throw Error('生成失败，请稍后重试')
+   active=window.XmasData=d;mount();display(id)
+  }catch(e){
+   $('Msg').textContent=e.message||'生成失败，请稍后重试'
+  }finally{lock(false)}
  }
  // A private invitation is only sent to this site's authenticated maker API.
  let invite='',ready=false
@@ -3316,29 +3339,55 @@ var QRCodeLocal = (() => {
    return /^[A-Za-z0-9_-]{32}$/.test(v)?v:''
  }
  async function enter(raw){
-   invite=parseInvite(raw)
-   $('Enter').disabled=true
-   $('Check').textContent='正在打开制作页…'
-   try{
-    if(raw&&!invite)throw Error('链接不完整，请复制包含井号后所有字符的制作链接。')
-    try { await api('entry') } catch (_) { $('Check').textContent=''; $('Recover').hidden=true }
-    ready=true
-    $('Address').value=''
-    $('Gate').hidden=true
-    $('Open').hidden=false
-    $('Open').click()
-   }catch(e){
-    $('Check').textContent=e.message==='Failed to fetch'?'网络连接失败，请刷新后重试。':e.message
-    $('Recover').hidden=false
-   }finally{$('Enter').disabled=false}
+   invite=''
+   ready=true
+   $('Gate').hidden=true
+   $('Recover').hidden=true
+   $('Address').value=''
+   $('Open').hidden=false
+   $('Open').click()
  }
  $('Enter').onclick=()=>enter($('Address').value)
  $('Address').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('Enter').click()}}
  panel.addEventListener('cancel',e=>{if(!ready)e.preventDefault()})
+ async function viewCard(id){
+   window.snowEditing=false
+   const tools=document.getElementById('snowTools')
+   const tip=document.createElement('div')
+   tip.className='view-loading'
+   tip.textContent='正在打开这张贺卡…'
+   document.body.appendChild(tip)
+   try{
+    const r=await sql('select public.get_card($1::text) as d',[id])
+    const d=r.rows&&r.rows[0]?r.rows[0].d:null
+    if(!d)throw Error('这张贺卡不存在，或者已经被对方撤销了')
+    tip.remove()
+    if(tools)tools.style.display='none'
+    active=window.XmasData=Object.assign({},defaults,d)
+    mount()
+    window.applyPure(active)
+    window.XmasAtelier.setTheme(active.theme||'emerald')
+    document.getElementById('showBtn').click()
+    const a=document.createElement('a')
+    a.href=location.pathname
+    a.className='make-own'
+    a.textContent='我也做一张 →'
+    document.body.appendChild(a)
+   }catch(e){
+    tip.remove()
+    const err=document.createElement('div')
+    err.className='view-error'
+    err.textContent=e.message
+    document.body.appendChild(err)
+    setTimeout(()=>{location.href=location.pathname},2600)
+   }
+ }
  document.addEventListener('DOMContentLoaded',()=>{
+   const cid=new URLSearchParams(location.search).get('c')
+   if(cid&&/^[0-9a-f]{8,40}$/.test(cid)){viewCard(cid);return}
    window.snowEditing=true
    panel.showModal()
-   enter(location.hash)
+   enter('')
  })
  window.addEventListener('hashchange',()=>{if(!ready)enter(location.hash)})
 })();
@@ -13512,19 +13561,7 @@ var QRCodeLocal = (() => {
   startLoop();
 })();
 
-</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ecb7e1efc3c52e',t:'MTc5ODA4NTAyOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ecb7e1efc3c52e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; visibility: hidden;"></iframe><div class="jtkj-cj-extensionVersion" style="display: none;">3.7.9.0</div><div></div><div>
+</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; visibility: hidden;"></iframe><div class="jtkj-cj-extensionVersion" style="display: none;">3.7.9.0</div><div></div><div>
           
           
-        </div><script>
-/* 静态部署适配：原站的 /api/* 后端不存在，生成分享链接与分享记录不可用，其余前端功能保留 */
-window.addEventListener('DOMContentLoaded', function () {
-  var btn = document.getElementById('snExport');
-  if (btn) {
-    btn.addEventListener('click', function (ev) {
-      ev.stopImmediatePropagation();
-      ev.preventDefault();
-      alert('当前是静态部署版本：贺卡制作与预览效果可正常使用，生成分享链接和二维码需要原站后端服务，暂不可用。');
-    }, true);
-  }
-});
-</script></body>></html>
+        </div></body>></html>

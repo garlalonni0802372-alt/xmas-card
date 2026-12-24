@@ -1,29 +1,54 @@
-# 冬夜星愿 · 圣诞贺卡（静态托管包）
+# 冬夜星愿 · 圣诞贺卡（可分享版）
 
-纯静态单文件，零外部依赖，无需构建、无需 Node 环境。
+单文件圣诞贺卡 H5，支持**生成分享链接和二维码**，好友打开即可看到专属贺卡。
+
+## 怎么用
+
+**做一张送人**
+
+1. 打开 `https://garlalonni0802372-alt.github.io/xmas-card/`
+2. 点「定制」，填写写给谁、署名、祝福语，选配色
+3. 可以加最多 12 张照片（会自动压缩，照片会变成圣诞树上的发光圆球）
+4. 点「生成链接和二维码」，把链接或二维码发给对方
+
+**收到链接的人**
+
+直接打开就能看到星空开场、圣诞树、照片圆球和贺卡内容，不需要登录。页面底部有「我也做一张」可以自己再做一个。
 
 ## 目录
-- index.html   全部页面（HTML + CSS + JS + 字体 已内联，约 1.1 MB）
+
+- `index.html` 全部页面（HTML + CSS + JS + 字体内联，约 1.1 MB）
+- `bells.wav` 八音盒背景音乐
+
+## 功能说明
+
+| 功能 | 状态 |
+| --- | --- |
+| 祝福语、署名、配色 | 支持，4 种配色 |
+| 照片（最多 12 张） | 支持，存云端 |
+| 八音盒背景音乐 | 支持（`bells.wav`） |
+| 分享链接 + 二维码 | 支持 |
+| 分享记录 / 撤销 | 支持，记录存当前浏览器 |
+| 自定义上传音乐 | 仅本机预览有效，分享后不携带 |
+
+## 数据结构
+
+- 贺卡内容存在 Neon Postgres（新加坡节点）的 `cards` 表，一条记录一个 JSON
+- 前端用受限账号访问，只能调用三个函数：`create_card`（新建）、`get_card`（按编号读取）、`delete_card`（撤销自己的）
+- 前端无法直接读表，编号是 18 位随机十六进制，猜不到
+
+## 已知限制
+
+- 撤销依赖浏览器本地记录，清除浏览器数据后无法再撤销已发出的贺卡
+- 单张贺卡内容上限约 2 MB，照片多时建议控制在 8 张以内
+- 免费数据库实例空闲会自动休眠，冷启动首屏可能慢 1–2 秒
 
 ## 各平台部署要点
 
 ### GitHub Pages
-1. 新建仓库（如 xmas-card），把本目录文件推到 main 分支
-2. Settings -> Pages -> Source 选 Deploy from a branch -> main / root
-3. 1 分钟后访问 https://<用户名>.github.io/xmas-card/
+1. 新建仓库，把本目录文件推到 main 分支
+2. Settings → Pages → Source 选 Deploy from a branch → main / root
+3. 1 分钟后访问 `https://<用户名>.github.io/<仓库名>/`
 
-### Cloudflare Pages
-Workers & Pages -> Create -> Pages -> Upload assets -> 拖入本目录 -> Deploy
-访问 https://<项目名>.pages.dev
-
-### Netlify
-app.netlify.com/drop 拖入本目录（或整个文件夹）即可，可改项目名
-访问 https://<项目名>.netlify.app
-
-### Vercel
-vercel.com -> Add New Project -> 上传本目录，Framework 选 Other
-
-## 已知限制
-- 原站的 /api/* 后端不存在：生成分享链接、二维码、分享记录不可用；
-  贺卡制作、配色切换、照片圆球、背景音乐、预览表演正常。
-- 生成链接按钮已加提示，点击会说明原因。
+### Cloudflare Pages / Netlify / Vercel
+拖入本目录即可，无需构建命令。
