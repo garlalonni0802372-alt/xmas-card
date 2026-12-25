@@ -3392,7 +3392,7 @@ var QRCodeLocal = (() => {
     mount()
     window.applyPure(active)
     window.XmasAtelier.setTheme(active.theme||'emerald')
-    document.getElementById('showBtn').click()
+    // 好友侧不自动开演：停在「开始表演」，等访客自己点（点击同时解锁动画和音乐）
    }catch(e){
     tip.remove()
     const err=document.createElement('div')
