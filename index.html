@@ -2199,7 +2199,7 @@ body.zen-on #snowTools{top:calc(74px + env(safe-area-inset-top))}
 <input hidden="" type="file" multiple="" id="snFiles" accept="image/*" style="display:none">
 <small>点击缩略图可删除；每张照片下面能单独写一句祝福，留空就用上面统一的文案。不加照片时保留原版 6 颗剪影球。</small>
 <div id="snPics"></div>
-<div class="row"><span>背景音乐</span><button id="snBells">八音盒</button><button id="snChoose">上传音乐</button></div>
+<div class="row"><span>背景音乐</span><button id="snBells">内置音乐</button><button id="snChoose">上传音乐</button></div>
 <input hidden="" id="snFile" type="file" accept="audio/mpeg,audio/mp4,audio/wav,.m4a,.mp3,.wav" style="display:none">
 <div id="snSong">未添加 · 推荐 MP3，最大 25 MB</div>
 <div class="row" id="snControls" hidden=""><button id="snListen">试听</button><input id="snVol" aria-label="音乐音量" type="range" min="0" max="100"><button id="snClear">移除</button></div>
@@ -3203,7 +3203,7 @@ var QRCodeLocal = (() => {
 (function(){
  const $=id=>document.getElementById('sn'+id);
  const panel=document.getElementById('snowEdit'),tools=document.getElementById('snowTools');
- const defaults={to:'',author:'',text:'',photos:[],captions:[],music:'bells.wav',name:'冬夜星愿 · 八音盒',volume:45,theme:"emerald"};
+ const defaults={to:'',author:'',text:'',photos:[],captions:[],music:'music.mp3',name:'冬夜星愿 · 背景乐',volume:45,theme:"emerald"};
  let active=window.XmasData=Object.assign({},defaults,JSON.parse($('Gift').textContent));
  $('Gift').textContent='{}';
  let resumeEdit=false,draft,busy=false,meter=false,last=0,frames=0;
@@ -3264,7 +3264,7 @@ var QRCodeLocal = (() => {
    for(const f of files){if(draft.photos.length>=12){errors++;continue}$('Msg').textContent='正在处理照片…';try{draft.photos.push(await photo(f));draft.captions.push('')}catch(err){errors++}}
    $('Msg').textContent=errors?'已跳过 '+errors+' 张超出数量或无法解码的照片。':'';render();lock(false)
  };
- $('Bells').onclick=()=>{sample.pause();draft.music='bells.wav';draft.name='冬夜星愿 · 八音盒';sample.src=draft.music;render()};
+ $('Bells').onclick=()=>{sample.pause();draft.music='music.mp3';draft.name='冬夜星愿 · 背景乐';sample.src=draft.music;render()};
  $('File').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';if(f.size>25*1024*1024)return alert('音频需在 25 MB 以内');lock(true);sample.pause();try{const ext=f.name.split('.').pop().toLowerCase(),mime={mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav'}[ext];if(!mime||!f.size)return alert('请选择 MP3、M4A 或 WAV 格式的音乐。');draft.music=URL.createObjectURL(f.slice(0,f.size,mime));draft.name=f.name;sample.src=draft.music;render()}catch(err){alert('读取失败')}finally{lock(false)}};
  $('Vol').oninput=e=>sample.volume=(draft.volume=Number(e.target.value))/100;
  $('Listen').onclick=()=>{if(!sample.paused)return sample.pause();music.pause();if(sample.getAttribute('src')!==draft.music)sample.src=draft.music;sample.volume=draft.volume/100;start(sample)};
@@ -3344,7 +3344,7 @@ var QRCodeLocal = (() => {
   lock(true);sample.pause()
   try{
    $('Msg').textContent='正在生成分享链接…'
-   const payload={to:d.to,author:d.author,text:d.text,theme:d.theme,volume:d.volume,photos:d.photos,captions:(d.captions||[]).map(x=>x||''),music:d.music==='bells.wav'?'bells.wav':''}
+   const payload={to:d.to,author:d.author,text:d.text,theme:d.theme,volume:d.volume,photos:d.photos,captions:(d.captions||[]).map(x=>x||''),music:(d.music==='music.mp3'||d.music==='bells.wav')?d.music:''}
    const json=JSON.stringify(payload)
    if(json.length>1750000)throw Error('贺卡内容偏大，请删掉几张照片再试（建议 8 张以内）')
    const r=await sql('select public.create_card($1::jsonb,$2::text) as id',[json,ownerToken()])
@@ -3388,7 +3388,7 @@ var QRCodeLocal = (() => {
     tip.remove()
     if(tools)tools.style.display='none'
     active=window.XmasData=Object.assign({},defaults,d)
-    if(!active.music)active.music='bells.wav'
+    if(!active.music||active.music==='bells.wav')active.music='music.mp3'
     mount()
     window.applyPure(active)
     window.XmasAtelier.setTheme(active.theme||'emerald')
