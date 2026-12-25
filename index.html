@@ -3464,7 +3464,8 @@ var QRCodeLocal = (() => {
     CARD_BASE.lines=d.text?d.text.split(/\r?\n/):[];
     PHOTO_SRC=d.photos||[];
     CARDS=PHOTO_SRC.map(function(_,i){var t=String(((d.captions||[])[i])||'').trim();return t?{lines:t.split(/\r?\n/)}:null});
-    pendingCard=!!d.text||!!d.to||!!d.author||!!PHOTO_SRC.length;
+    // 好友侧必须自己点「开始表演」才开演：这里不排自动展开贺卡，点击时由 showClick 再排
+    pendingCard=false;
     function rename(id,text){
       var el=document.getElementById(id);
       el.setAttribute('data-name',text);el.setAttribute('aria-label',text);
